@@ -1,0 +1,56 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
+
+export default function UserDashboard() {
+  const [user, setUser] = useState<any>(null);
+  const router = useRouter();
+
+  useEffect(() => {
+    const token = sessionStorage.getItem('token');
+    const userData = sessionStorage.getItem('user');
+    if (!token || !userData) {
+      router.push('/login');
+      return;
+    }
+    setUser(JSON.parse(userData));
+  }, [router]);
+
+  const logout = () => {
+    sessionStorage.removeItem('token');
+    sessionStorage.removeItem('user');
+    router.push('/');
+  };
+
+  if (!user) return <div>Loading...</div>;
+
+  return (
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+      <div className="flex justify-between items-center mb-8">
+        <h1 className="text-4xl font-bold">Welcome, {user.name || 'User'}</h1>
+        <button onClick={logout} className="bg-red-600 text-white px-4 py-2 rounded-md hover:bg-red-700">
+          Logout
+        </button>
+      </div>
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        <div className="bg-white p-6 rounded-lg shadow-md">
+          <h2 className="text-xl font-semibold mb-4">Profile</h2>
+          <p><strong>Email:</strong> {user.email}</p>
+          <p><strong>Name:</strong> {user.name}</p>
+          <p><strong>Phone:</strong> {user.phone || 'Not provided'}</p>
+          <p><strong>Address:</strong> {user.address || 'Not provided'}</p>
+          {user.photo && <img src={user.photo} alt="Profile" className="w-20 h-20 rounded-full mt-4" />}
+        </div>
+        <div className="bg-white p-6 rounded-lg shadow-md">
+          <h2 className="text-xl font-semibold mb-4">Travel History</h2>
+          <p>No travel history yet.</p>
+        </div>
+        <div className="bg-white p-6 rounded-lg shadow-md">
+          <h2 className="text-xl font-semibold mb-4">Current Bookings</h2>
+          <p>No current bookings.</p>
+        </div>
+      </div>
+    </div>
+  );
+}
