@@ -2,23 +2,48 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
+
+type User = {
+  name?: string;
+};
 
 export default function Header() {
-  const [user, setUser] = useState<any>(null);
+  const [user, setUser] = useState<User | null>(null);
   const router = useRouter();
+  const pathname = usePathname();
 
   useEffect(() => {
-    const userData = sessionStorage.getItem('user');
-    if (userData) {
-      setUser(JSON.parse(userData));
-    }
-  }, []);
+    const syncUser = () => {
+      const userData = sessionStorage.getItem('user');
+
+      if (!userData) {
+        setUser(null);
+        return;
+      }
+
+      try {
+        setUser(JSON.parse(userData));
+      } catch {
+        setUser(null);
+      }
+    };
+
+    syncUser();
+    window.addEventListener('storage', syncUser);
+    window.addEventListener('auth-change', syncUser);
+
+    return () => {
+      window.removeEventListener('storage', syncUser);
+      window.removeEventListener('auth-change', syncUser);
+    };
+  }, [pathname]);
 
   const logout = () => {
     sessionStorage.removeItem('token');
     sessionStorage.removeItem('user');
     setUser(null);
+    window.dispatchEvent(new Event('auth-change'));
     router.push('/');
   };
 
@@ -33,6 +58,7 @@ export default function Header() {
           </div>
           <nav className="hidden md:flex space-x-8">
             <Link href="/" className="text-gray-700 hover:text-blue-600">Home</Link>
+            <Link href="/about" className="text-gray-700 hover:text-blue-600">About</Link>
             <Link href="/explore" className="text-gray-700 hover:text-blue-600">Explore</Link>
             <Link href="/why-choose-us" className="text-gray-700 hover:text-blue-600">Why Choose Us</Link>
             <Link href="/blogs" className="text-gray-700 hover:text-blue-600">Blogs</Link>

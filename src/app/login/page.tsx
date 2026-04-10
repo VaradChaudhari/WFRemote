@@ -22,6 +22,7 @@ export default function Login() {
       if (response.ok) {
         sessionStorage.setItem('token', data.token);
         sessionStorage.setItem('user', JSON.stringify(data.user));
+        window.dispatchEvent(new Event('auth-change'));
         if (data.user.name) {
           router.push('/user/dashboard');
         } else {
@@ -30,7 +31,7 @@ export default function Login() {
       } else {
         alert(data.error);
       }
-    } catch (error) {
+    } catch {
       alert('Error logging in');
     }
     setLoading(false);
@@ -65,7 +66,7 @@ export default function Login() {
         </button>
       </form>
       <p className="text-center mt-4">
-        Don't have an account? <a href="/register" className="text-blue-600 hover:underline">Register here</a>
+        Don&apos;t have an account? <a href="/register" className="text-blue-600 hover:underline">Register here</a>
       </p>
     </div>
   );

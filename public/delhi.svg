@@ -1,0 +1,13 @@
+<svg width="1200" height="800" viewBox="0 0 1200 800" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="1200" height="800" fill="#FFF4E8"/>
+  <rect y="548" width="1200" height="252" fill="#E5D4AF"/>
+  <circle cx="986" cy="132" r="58" fill="#FFD277"/>
+  <rect x="136" y="271" width="161" height="290" rx="12" fill="#C17345"/>
+  <rect x="337" y="207" width="202" height="354" rx="12" fill="#9E512D"/>
+  <rect x="577" y="151" width="237" height="410" rx="12" fill="#D58E62"/>
+  <rect x="851" y="245" width="173" height="316" rx="12" fill="#7E3F25"/>
+  <path d="M493 562H722V646H493V562Z" fill="#F7ECDD"/>
+  <path d="M537 516H677V562H537V516Z" fill="#F0D9C1"/>
+  <path d="M0 615C164 582 291 582 431 619C573 658 730 670 876 643C1010 619 1107 576 1200 587V800H0V615Z" fill="#D9C18E"/>
+  <text x="72" y="94" fill="#572A17" font-family="Arial, sans-serif" font-size="62" font-weight="700">Delhi Urban Center</text>
+</svg>

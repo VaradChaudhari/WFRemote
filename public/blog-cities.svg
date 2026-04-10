@@ -1,0 +1,17 @@
+<svg width="1200" height="800" viewBox="0 0 1200 800" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="1200" height="800" fill="#F7FBFF"/>
+  <rect x="78" y="87" width="1044" height="626" rx="34" fill="#FFFFFF"/>
+  <rect x="78" y="87" width="1044" height="626" rx="34" stroke="#D2E2F2" stroke-width="12"/>
+  <rect x="126" y="141" width="388" height="518" rx="24" fill="#EAF4FF"/>
+  <rect x="560" y="162" width="389" height="38" rx="19" fill="#A6C8F0"/>
+  <rect x="560" y="233" width="481" height="26" rx="13" fill="#D6E6F7"/>
+  <rect x="560" y="279" width="441" height="26" rx="13" fill="#D6E6F7"/>
+  <rect x="560" y="325" width="395" height="26" rx="13" fill="#D6E6F7"/>
+  <rect x="560" y="394" width="276" height="138" rx="24" fill="#DBEAF8"/>
+  <rect x="860" y="394" width="181" height="138" rx="24" fill="#C6DDF5"/>
+  <rect x="560" y="558" width="481" height="26" rx="13" fill="#D6E6F7"/>
+  <circle cx="213" cy="263" r="72" fill="#5E87C9"/>
+  <rect x="177" y="359" width="214" height="26" rx="13" fill="#A6C8F0"/>
+  <rect x="177" y="406" width="164" height="26" rx="13" fill="#C6DDF5"/>
+  <text x="126" y="763" fill="#20435D" font-family="Arial, sans-serif" font-size="56" font-weight="700">City Guides &amp; Remote Work Reads</text>
+</svg>

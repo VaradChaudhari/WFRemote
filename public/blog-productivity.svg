@@ -1,0 +1,14 @@
+<svg width="1200" height="800" viewBox="0 0 1200 800" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="1200" height="800" fill="#FFF9F1"/>
+  <rect x="106" y="112" width="988" height="566" rx="34" fill="#FFFFFF"/>
+  <rect x="106" y="112" width="988" height="566" rx="34" stroke="#F0DEBE" stroke-width="10"/>
+  <rect x="176" y="473" width="461" height="34" rx="17" fill="#E8D1A4"/>
+  <rect x="176" y="531" width="338" height="26" rx="13" fill="#F1E1C6"/>
+  <rect x="721" y="235" width="207" height="277" rx="28" fill="#233852"/>
+  <rect x="742" y="262" width="164" height="206" rx="18" fill="#D8ECF9"/>
+  <rect x="323" y="242" width="250" height="163" rx="28" fill="#D9E9F8"/>
+  <path d="M228 465H632L577 315H283L228 465Z" fill="#385A7D"/>
+  <path d="M842 575C892 540 927 478 927 408C927 300 839 212 731 212C665 212 607 245 572 296" stroke="#F2BE55" stroke-width="16" stroke-linecap="round"/>
+  <circle cx="927" cy="407" r="22" fill="#F2BE55"/>
+  <text x="120" y="757" fill="#5A3D14" font-family="Arial, sans-serif" font-size="56" font-weight="700">Productivity Tips On The Move</text>
+</svg>

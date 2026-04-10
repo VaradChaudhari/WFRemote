@@ -1,0 +1,15 @@
+<svg width="1200" height="800" viewBox="0 0 1200 800" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="1200" height="800" fill="#E6F5FF"/>
+  <rect y="514" width="1200" height="286" fill="#CBE7BF"/>
+  <path d="M0 395L146 258L267 360L396 196L551 390L708 182L862 383L1006 241L1200 410V800H0V395Z" fill="#87A97B"/>
+  <path d="M0 447L132 320L277 423L429 246L573 430L739 222L891 444L1037 304L1200 470V800H0V447Z" fill="#638A64"/>
+  <path d="M0 505C122 482 254 481 388 518C515 553 646 566 786 545C926 524 1057 476 1200 495V800H0V505Z" fill="#AED79D"/>
+  <path d="M0 579C149 544 289 548 418 589C543 629 680 646 818 624C951 603 1076 549 1200 570V800H0V579Z" fill="#5FC0E6"/>
+  <path d="M0 620C169 592 328 599 465 639C608 680 731 690 853 671C981 651 1095 604 1200 615V800H0V620Z" fill="#3C9DC8"/>
+  <circle cx="965" cy="114" r="55" fill="#FFE395"/>
+  <rect x="786" y="430" width="181" height="101" rx="12" fill="#F8F3E8"/>
+  <rect x="856" y="466" width="39" height="65" fill="#B8845D"/>
+  <path d="M771 430H981L876 350L771 430Z" fill="#D17D56"/>
+  <path d="M336 480C370 440 417 411 467 400C507 392 547 395 584 409" stroke="#FFFFFF" stroke-width="10" stroke-linecap="round"/>
+  <text x="68" y="96" fill="#18314A" font-family="Arial, sans-serif" font-size="56" font-weight="700">Rishikesh Mountain Retreat</text>
+</svg>

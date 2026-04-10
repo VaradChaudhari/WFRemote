@@ -1,0 +1,11 @@
+<svg width="1200" height="800" viewBox="0 0 1200 800" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="1200" height="800" fill="#F3FBF6"/>
+  <rect y="510" width="1200" height="290" fill="#CDEAC7"/>
+  <path d="M0 425L136 309L292 390L427 213L588 401L736 252L899 400L1046 301L1200 424V800H0V425Z" fill="#88B67D"/>
+  <path d="M0 493L119 390L282 470L428 284L586 472L748 336L904 490L1077 392L1200 487V800H0V493Z" fill="#5B9362"/>
+  <rect x="700" y="352" width="294" height="177" rx="26" fill="#FCF5EA"/>
+  <path d="M680 352H1014L848 250L680 352Z" fill="#D47B57"/>
+  <path d="M180 580C230 530 304 506 374 516C444 526 509 569 542 634" stroke="#FFFFFF" stroke-width="12" stroke-linecap="round"/>
+  <circle cx="978" cy="122" r="56" fill="#FFE28E"/>
+  <text x="72" y="96" fill="#1E4732" font-family="Arial, sans-serif" font-size="56" font-weight="700">Hidden Gems For Workations</text>
+</svg>

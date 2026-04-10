@@ -1,0 +1,27 @@
+<svg width="1200" height="800" viewBox="0 0 1200 800" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="1200" height="800" fill="#EAF4FF"/>
+  <rect y="540" width="1200" height="260" fill="#DCECCB"/>
+  <circle cx="954" cy="130" r="57" fill="#FFD36E"/>
+  <rect x="134" y="278" width="164" height="294" rx="10" fill="#5983D9"/>
+  <rect x="166" y="316" width="33" height="33" rx="4" fill="#DCE8FF"/>
+  <rect x="226" y="316" width="33" height="33" rx="4" fill="#DCE8FF"/>
+  <rect x="166" y="374" width="33" height="33" rx="4" fill="#DCE8FF"/>
+  <rect x="226" y="374" width="33" height="33" rx="4" fill="#DCE8FF"/>
+  <rect x="334" y="212" width="189" height="360" rx="10" fill="#2E5AA7"/>
+  <rect x="378" y="258" width="42" height="42" rx="4" fill="#DCE8FF"/>
+  <rect x="438" y="258" width="42" height="42" rx="4" fill="#DCE8FF"/>
+  <rect x="378" y="327" width="42" height="42" rx="4" fill="#DCE8FF"/>
+  <rect x="438" y="327" width="42" height="42" rx="4" fill="#DCE8FF"/>
+  <rect x="558" y="154" width="212" height="418" rx="10" fill="#7A9AE8"/>
+  <rect x="607" y="209" width="48" height="48" rx="4" fill="#E7EEFF"/>
+  <rect x="673" y="209" width="48" height="48" rx="4" fill="#E7EEFF"/>
+  <rect x="607" y="285" width="48" height="48" rx="4" fill="#E7EEFF"/>
+  <rect x="673" y="285" width="48" height="48" rx="4" fill="#E7EEFF"/>
+  <rect x="803" y="258" width="146" height="314" rx="10" fill="#345B8C"/>
+  <rect x="837" y="300" width="31" height="31" rx="4" fill="#DCE8FF"/>
+  <rect x="888" y="300" width="31" height="31" rx="4" fill="#DCE8FF"/>
+  <path d="M0 614C94 577 196 565 300 578C412 593 540 649 673 648C836 647 983 556 1200 591V800H0V614Z" fill="#BEDAA2"/>
+  <path d="M959 555C1002 506 1061 478 1121 478C1141 478 1160 481 1178 488" stroke="#3C915C" stroke-width="12" stroke-linecap="round"/>
+  <path d="M921 572C947 529 986 492 1035 467" stroke="#4BAA6A" stroke-width="16" stroke-linecap="round"/>
+  <text x="74" y="94" fill="#163154" font-family="Arial, sans-serif" font-size="60" font-weight="700">Bangalore Tech Hub</text>
+</svg>

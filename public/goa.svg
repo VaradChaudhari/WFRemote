@@ -1,0 +1,18 @@
+<svg width="1200" height="800" viewBox="0 0 1200 800" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="1200" height="800" fill="#F7E6C4"/>
+  <rect y="420" width="1200" height="380" fill="#E8C98D"/>
+  <rect y="250" width="1200" height="250" fill="#73CBEA"/>
+  <circle cx="1015" cy="137" r="61" fill="#FFD36E"/>
+  <path d="M0 482C156 431 304 454 433 503C562 552 711 573 842 532C970 492 1078 449 1200 471V800H0V482Z" fill="#F0D9A4"/>
+  <path d="M220 404C252 322 295 253 347 196" stroke="#6F4A2A" stroke-width="22" stroke-linecap="round"/>
+  <path d="M347 196C330 165 297 129 254 106" stroke="#2C8A57" stroke-width="18" stroke-linecap="round"/>
+  <path d="M347 196C393 172 443 163 501 170" stroke="#2C8A57" stroke-width="18" stroke-linecap="round"/>
+  <path d="M347 196C378 144 429 108 494 89" stroke="#2C8A57" stroke-width="18" stroke-linecap="round"/>
+  <path d="M889 433C916 378 965 337 1026 320C1057 311 1090 310 1120 317" stroke="#FFFFFF" stroke-width="10" stroke-linecap="round"/>
+  <path d="M122 583H526C564 583 594 614 594 652V726H54V652C54 614 84 583 122 583Z" fill="#F6FBFF"/>
+  <rect x="84" y="615" width="144" height="79" rx="10" fill="#A7D6F7"/>
+  <rect x="246" y="615" width="144" height="79" rx="10" fill="#A7D6F7"/>
+  <rect x="408" y="615" width="144" height="79" rx="10" fill="#A7D6F7"/>
+  <rect x="523" y="544" width="52" height="183" rx="12" fill="#DAB577"/>
+  <text x="72" y="90" fill="#123B4A" font-family="Arial, sans-serif" font-size="60" font-weight="700">Goa Beach Workation</text>
+</svg>

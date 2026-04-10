@@ -1,0 +1,13 @@
+<svg width="1200" height="800" viewBox="0 0 1200 800" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="1200" height="800" fill="#E9F7FF"/>
+  <rect y="592" width="1200" height="208" fill="#5AB7DA"/>
+  <rect y="505" width="1200" height="120" fill="#C8E6B5"/>
+  <circle cx="988" cy="128" r="57" fill="#FFD46F"/>
+  <rect x="158" y="271" width="153" height="291" rx="12" fill="#5783C8"/>
+  <rect x="345" y="198" width="207" height="364" rx="12" fill="#294D88"/>
+  <rect x="587" y="141" width="246" height="421" rx="12" fill="#7EA5E3"/>
+  <rect x="869" y="243" width="169" height="319" rx="12" fill="#355A97"/>
+  <path d="M0 644C158 632 290 630 436 654C571 677 719 685 873 670C1010 656 1118 636 1200 644V800H0V644Z" fill="#3BA0C7"/>
+  <path d="M705 487C743 437 796 409 854 409C888 409 919 419 947 437" stroke="#FFFFFF" stroke-width="12" stroke-linecap="round"/>
+  <text x="70" y="95" fill="#183A5A" font-family="Arial, sans-serif" font-size="62" font-weight="700">Mumbai Metropolis</text>
+</svg>

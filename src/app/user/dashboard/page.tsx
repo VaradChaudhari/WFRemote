@@ -3,23 +3,50 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 
+type User = {
+  email?: string;
+  name?: string;
+  phone?: string;
+  address?: string;
+  photo?: string;
+};
+
 export default function UserDashboard() {
-  const [user, setUser] = useState<any>(null);
+  const [user, setUser] = useState<User | null>(readStoredUser);
   const router = useRouter();
 
   useEffect(() => {
+    const syncUser = () => {
+      const storedUser = readStoredUser();
+      setUser(storedUser);
+    };
+
     const token = sessionStorage.getItem('token');
-    const userData = sessionStorage.getItem('user');
-    if (!token || !userData) {
+    if (!token) {
       router.push('/login');
       return;
     }
-    setUser(JSON.parse(userData));
+
+    syncUser();
+    window.addEventListener('auth-change', syncUser);
+    window.addEventListener('storage', syncUser);
+
+    return () => {
+      window.removeEventListener('auth-change', syncUser);
+      window.removeEventListener('storage', syncUser);
+    };
   }, [router]);
+
+  useEffect(() => {
+    if (!sessionStorage.getItem('token')) {
+      router.push('/login');
+    }
+  }, [router, user]);
 
   const logout = () => {
     sessionStorage.removeItem('token');
     sessionStorage.removeItem('user');
+    window.dispatchEvent(new Event('auth-change'));
     router.push('/');
   };
 
@@ -53,4 +80,21 @@ export default function UserDashboard() {
       </div>
     </div>
   );
+}
+
+function readStoredUser(): User | null {
+  if (typeof window === 'undefined') {
+    return null;
+  }
+
+  const userData = sessionStorage.getItem('user');
+  if (!userData) {
+    return null;
+  }
+
+  try {
+    return JSON.parse(userData);
+  } catch {
+    return null;
+  }
 }

@@ -39,7 +39,7 @@ export default function Register() {
       } else {
         alert(data.error);
       }
-    } catch (error) {
+    } catch {
       alert('Error sending OTP');
     }
     setLoading(false);
@@ -60,7 +60,7 @@ export default function Register() {
       } else {
         alert(data.error);
       }
-    } catch (error) {
+    } catch {
       alert('Error verifying OTP');
     }
     setLoading(false);

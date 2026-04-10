@@ -34,11 +34,12 @@ export default function CompleteProfile() {
       const data = await response.json();
       if (response.ok) {
         sessionStorage.setItem('user', JSON.stringify(data.user));
+        window.dispatchEvent(new Event('auth-change'));
         router.push('/user/dashboard');
       } else {
         alert(data.error);
       }
-    } catch (error) {
+    } catch {
       alert('Error updating profile');
     }
     setLoading(false);
