@@ -1,13 +1,26 @@
 'use client';
 
-import Image from 'next/image';
-import { useState } from 'react';
-import { explorePackages } from '@/data/content';
+import Link from 'next/link';
+import { useEffect, useMemo, useState } from 'react';
+import {
+  defaultSitePagesContent,
+  type ExplorePageContent,
+} from '@/lib/site-pages-content';
+import AppImageClient from '@/components/ui/AppImageClient';
 
-const categories = ['All', ...new Set(explorePackages.map((pkg) => pkg.category))];
-const destinations = ['All', ...new Set(explorePackages.map((pkg) => pkg.destination))];
+type Accommodation = {
+  _id?: string;
+  name: string;
+  city: string;
+  type: string;
+  price: number;
+  image: string;
+  description: string;
+  amenities: string[];
+};
 
 export default function Explore() {
+  const [content, setContent] = useState<ExplorePageContent>(defaultSitePagesContent.explore);
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState('All');
   const [destination, setDestination] = useState('All');
@@ -15,8 +28,43 @@ export default function Explore() {
   const [budget, setBudget] = useState('All');
   const [sortBy, setSortBy] = useState('Popular');
   const [view, setView] = useState<'grid' | 'list'>('grid');
+  const [accommodations, setAccommodations] = useState<Accommodation[]>([]);
 
-  const filteredPackages = explorePackages
+  useEffect(() => {
+    const loadContent = async () => {
+      try {
+        const response = await fetch('/api/site-content/explore');
+        const data = await response.json();
+
+        if (response.ok && data.content) {
+          setContent(data.content);
+        }
+      } catch {
+        // Keep the bundled defaults if CMS content is unavailable.
+      }
+    };
+
+    const loadAccommodations = async () => {
+      const response = await fetch('/api/accommodations');
+      const data = await response.json();
+      setAccommodations(data.accommodations ?? []);
+    };
+
+    void loadContent();
+    void loadAccommodations();
+  }, []);
+
+  const packages = content.list.packages;
+  const categories = useMemo(
+    () => ['All', ...new Set(packages.map((pkg) => pkg.category))],
+    [packages]
+  );
+  const destinations = useMemo(
+    () => ['All', ...new Set(packages.map((pkg) => pkg.destination))],
+    [packages]
+  );
+
+  const filteredPackages = packages
     .filter((pkg) => {
       const matchesSearch =
         pkg.name.toLowerCase().includes(search.toLowerCase()) ||
@@ -58,55 +106,54 @@ export default function Explore() {
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <section className="mb-10 rounded-[2rem] bg-gray-900 px-6 py-12 text-white shadow-xl sm:px-10">
           <p className="mb-3 text-sm font-semibold uppercase tracking-[0.22em] text-orange-300">
-            Explore
+            {content.hero.badge}
           </p>
           <h1 className="max-w-3xl text-4xl font-bold leading-tight sm:text-5xl">
-            Discover work-friendly destinations, flexible stays, and ready-to-book packages.
+            {content.hero.title}
           </h1>
           <p className="mt-5 max-w-2xl text-base leading-8 text-white/75">
-            Explore curated workation packages across India with filters for budget,
-            destination, category, and duration.
+            {content.hero.subtitle}
           </p>
         </section>
 
         <section className="mb-8 grid gap-4 rounded-[2rem] border border-gray-200 bg-white p-6 shadow-sm lg:grid-cols-6">
           <div className="lg:col-span-2">
             <label htmlFor="search" className="mb-2 block text-sm font-semibold text-gray-800">
-              Search
+              {content.filters.searchLabel}
             </label>
             <input
               id="search"
               value={search}
               onChange={(event) => setSearch(event.target.value)}
-              placeholder="Search packages or cities"
+              placeholder={content.filters.searchPlaceholder}
               className="w-full rounded-2xl border border-gray-200 bg-gray-50 px-4 py-3 outline-none transition focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-100"
             />
           </div>
 
           <FilterSelect
             id="category"
-            label="Category"
+            label={content.filters.categoryLabel}
             value={category}
             onChange={setCategory}
             options={categories}
           />
           <FilterSelect
             id="destination"
-            label="Destination"
+            label={content.filters.destinationLabel}
             value={destination}
             onChange={setDestination}
             options={destinations}
           />
           <FilterSelect
             id="duration"
-            label="Duration"
+            label={content.filters.durationLabel}
             value={duration}
             onChange={setDuration}
             options={['All', 'Short', 'Medium', 'Long']}
           />
           <FilterSelect
             id="budget"
-            label="Budget"
+            label={content.filters.budgetLabel}
             value={budget}
             onChange={setBudget}
             options={['All', 'Under 10000', '10000 - 15000', 'Above 15000']}
@@ -116,7 +163,7 @@ export default function Explore() {
         <section className="mb-8 flex flex-col gap-4 rounded-[2rem] border border-gray-200 bg-white p-5 shadow-sm md:flex-row md:items-center md:justify-between">
           <div>
             <p className="text-sm font-semibold uppercase tracking-[0.2em] text-blue-600">
-              Results
+              {content.filters.resultsLabel}
             </p>
             <h2 className="mt-1 text-2xl font-bold text-gray-900">
               {filteredPackages.length} package{filteredPackages.length === 1 ? '' : 's'} found
@@ -126,7 +173,7 @@ export default function Explore() {
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
             <div>
               <label htmlFor="sortBy" className="mb-2 block text-sm font-semibold text-gray-800">
-                Sort By
+                {content.filters.sortLabel}
               </label>
               <select
                 id="sortBy"
@@ -142,7 +189,9 @@ export default function Explore() {
             </div>
 
             <div>
-              <p className="mb-2 block text-sm font-semibold text-gray-800">View</p>
+              <p className="mb-2 block text-sm font-semibold text-gray-800">
+                {content.filters.viewLabel}
+              </p>
               <div className="inline-flex rounded-2xl border border-gray-200 bg-gray-50 p-1">
                 <button
                   type="button"
@@ -182,7 +231,7 @@ export default function Explore() {
               }`}
             >
               <div className={`relative ${view === 'list' ? 'min-h-[260px]' : 'h-60'}`}>
-                <Image
+                <AppImageClient
                   src={pkg.image}
                   alt={pkg.name}
                   fill
@@ -226,12 +275,12 @@ export default function Explore() {
                   <p className="text-sm font-semibold text-gray-500">
                     {pkg.workspaces} verified workspaces nearby
                   </p>
-                  <button
-                    type="button"
-                    className="inline-flex items-center justify-center rounded-2xl bg-blue-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-blue-700"
+                  <Link
+                    href={`/explore/package/${pkg.id}`}
+                    className="btn-primary"
                   >
                     View Details
-                  </button>
+                  </Link>
                 </div>
               </div>
             </article>
@@ -240,10 +289,70 @@ export default function Explore() {
 
         {filteredPackages.length === 0 && (
           <section className="rounded-[2rem] border border-dashed border-gray-300 bg-white px-6 py-14 text-center shadow-sm">
-            <h3 className="text-2xl font-bold text-gray-900">No packages match your filters</h3>
-            <p className="mt-3 text-gray-600">
-              Try changing the destination, budget, or duration to see more options.
-            </p>
+            <h3 className="text-2xl font-bold text-gray-900">{content.list.emptyTitle}</h3>
+            <p className="mt-3 text-gray-600">{content.list.emptySubtitle}</p>
+          </section>
+        )}
+
+        {accommodations.length > 0 && (
+          <section id="accommodations" className="mt-16 scroll-mt-24">
+            <div className="mb-8">
+              <p className="text-sm font-semibold uppercase tracking-[0.2em] text-green-600">
+                {content.accommodations.badge}
+              </p>
+              <h2 className="mt-2 text-3xl font-bold text-gray-900">
+                {content.accommodations.title}
+              </h2>
+            </div>
+
+            <div className="grid grid-cols-1 gap-8 md:grid-cols-2 xl:grid-cols-3">
+              {accommodations.map((item) => (
+                <article
+                  key={item._id}
+                  className="overflow-hidden rounded-[2rem] border border-gray-200 bg-white shadow-sm"
+                >
+                  <div className="relative h-60">
+                    <AppImageClient
+                      src={item.image}
+                      alt={item.name}
+                      fill
+                      sizes="(min-width: 1280px) 33vw, (min-width: 768px) 50vw, 100vw"
+                      className="object-cover"
+                    />
+                  </div>
+                  <div className="p-6">
+                    <div className="mb-3 flex items-center justify-between gap-3">
+                      <div>
+                        <h3 className="text-xl font-bold text-gray-900">{item.name}</h3>
+                        <p className="text-sm text-gray-500">
+                          {item.city} · {item.type}
+                        </p>
+                      </div>
+                      <p className="text-lg font-bold text-green-600">
+                        Rs. {item.price.toLocaleString()}
+                      </p>
+                    </div>
+                    <p className="text-sm leading-7 text-gray-600">{item.description}</p>
+                    <div className="mt-4 flex flex-wrap gap-2">
+                      {item.amenities.map((amenity) => (
+                        <span
+                          key={amenity}
+                          className="rounded-full bg-green-50 px-3 py-1 text-xs font-semibold text-green-700"
+                        >
+                          {amenity}
+                        </span>
+                      ))}
+                    </div>
+                    <Link
+                      href={item._id ? `/explore/stay/${item._id}` : '/explore'}
+                      className="btn-primary mt-6 w-full"
+                    >
+                      View Details
+                    </Link>
+                  </div>
+                </article>
+              ))}
+            </div>
           </section>
         )}
       </div>

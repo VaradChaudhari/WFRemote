@@ -1,7 +1,7 @@
 'use client';
 
-import Image from 'next/image';
 import { useEffect, useState } from 'react';
+import AppImageClient from '@/components/ui/AppImageClient';
 
 type Slide = {
   src: string;
@@ -38,7 +38,7 @@ export default function AutoImageCarousel({
             index === activeIndex ? 'opacity-100' : 'opacity-0'
           }`}
         >
-          <Image
+          <AppImageClient
             src={slide.src}
             alt={slide.alt}
             fill

@@ -1,21 +1,24 @@
 import { NextRequest, NextResponse } from 'next/server';
-import jwt from 'jsonwebtoken';
 import dbConnect from '@/lib/mongodb';
+import { createSessionToken, setAuthCookie, toSessionPayload, toSessionUser } from '@/lib/auth';
 import User from '@/models/User';
-
-const JWT_SECRET = process.env.JWT_SECRET || 'your-secret-key';
 
 export async function POST(request: NextRequest) {
   try {
     await dbConnect();
 
     const { email, otp } = await request.json();
+    const normalizedEmail = email?.trim().toLowerCase();
 
-    if (!email || !otp) {
+    if (!normalizedEmail || !otp) {
       return NextResponse.json({ error: 'Email and OTP are required' }, { status: 400 });
     }
 
-    const user = await User.findOne({ email, otp, otpExpires: { $gt: new Date() } });
+    const user = await User.findOne({
+      email: normalizedEmail,
+      otp,
+      otpExpires: { $gt: new Date() },
+    });
 
     if (!user) {
       return NextResponse.json({ error: 'Invalid or expired OTP' }, { status: 400 });
@@ -24,13 +27,24 @@ export async function POST(request: NextRequest) {
     // Clear OTP
     user.otp = undefined;
     user.otpExpires = undefined;
-    user.isVerified = true;
+    user.otpPurpose = undefined;
+    if (!user.isVerified) {
+      user.isVerified = true;
+    }
     await user.save();
 
-    // Generate JWT
-    const token = jwt.sign({ userId: user._id, email: user.email }, JWT_SECRET, { expiresIn: '7d' });
+    const token = createSessionToken(toSessionPayload(user));
+    const response = NextResponse.json({
+      message: 'OTP verified',
+      token,
+      user: {
+        ...toSessionUser(user),
+        isVerified: user.isVerified,
+      },
+    });
+    setAuthCookie(response, token);
 
-    return NextResponse.json({ message: 'OTP verified', token, user: { id: user._id, email: user.email, name: user.name, isVerified: user.isVerified } });
+    return response;
   } catch (error) {
     console.error(error);
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 });

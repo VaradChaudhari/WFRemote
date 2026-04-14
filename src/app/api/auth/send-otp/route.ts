@@ -1,64 +1,55 @@
 import { NextRequest, NextResponse } from 'next/server';
-import nodemailer from 'nodemailer';
 import dbConnect from '@/lib/mongodb';
+import { sendOtpEmail } from '@/lib/email';
+import { generateOtp, getOtpExpiryDate } from '@/lib/otp';
 import User from '@/models/User';
 
 export async function POST(request: NextRequest) {
   try {
-    console.log('Connecting to database...');
     await dbConnect();
-    console.log('Database connected');
 
     const { email } = await request.json();
-    console.log('Email received:', email);
+    const normalizedEmail = email?.trim().toLowerCase();
 
-    if (!email) {
+    if (!normalizedEmail) {
       return NextResponse.json({ error: 'Email is required' }, { status: 400 });
     }
 
-    // Generate OTP
-    const otp = Math.floor(100000 + Math.random() * 900000).toString();
-    console.log('OTP generated:', otp);
+    const otp = generateOtp();
 
-    // Save OTP to user or create temp user
-    let user = await User.findOne({ email });
+    let user = await User.findOne({ email: normalizedEmail });
     if (!user) {
-      user = new User({ email, otp, otpExpires: new Date(Date.now() + 10 * 60 * 1000) }); // 10 minutes
-      console.log('New user created');
+      user = new User({
+        email: normalizedEmail,
+        password: 'temporary-unverified-password',
+        role: 'user',
+        otp,
+        otpPurpose: 'registration',
+        otpExpires: getOtpExpiryDate(),
+      });
     } else {
       user.otp = otp;
-      user.otpExpires = new Date(Date.now() + 10 * 60 * 1000);
-      console.log('Existing user updated');
+      user.otpPurpose = user.isVerified ? 'password-reset' : 'registration';
+      user.otpExpires = getOtpExpiryDate();
     }
     await user.save();
-    console.log('User saved');
 
-    // Send email
-    console.log('Creating transporter...');
-    const transporter = nodemailer.createTransport({
-      host: 'smtp.gmail.com',
-      port: 587,
-      secure: false, // true for 465, false for other ports
-      auth: {
-        user: 'varadchaudhari51@gmail.com',
-        pass: 'gbue vauw ropo uooo',
-      },
-    });
-
-    const mailOptions = {
-      from: 'varadchaudhari51@gmail.com',
-      to: email,
+    await sendOtpEmail({
+      email: normalizedEmail,
       subject: 'WFRemote OTP Verification',
-      text: `Your OTP for WFRemote is: ${otp}. It expires in 10 minutes.`,
-    };
-
-    console.log('Sending email...');
-    await transporter.sendMail(mailOptions);
-    console.log('Email sent successfully');
+      heading: user.isVerified
+        ? 'Use this OTP to reset your WFRemote password'
+        : 'Use this OTP to verify your WFRemote account',
+      otp,
+    });
 
     return NextResponse.json({ message: 'OTP sent successfully' });
   } catch (error) {
     console.error('Error in send-otp:', error);
-    return NextResponse.json({ error: 'Internal server error', details: error.message }, { status: 500 });
+    const message = error instanceof Error ? error.message : 'Unknown error';
+    return NextResponse.json(
+      { error: 'Internal server error', details: message },
+      { status: 500 }
+    );
   }
 }

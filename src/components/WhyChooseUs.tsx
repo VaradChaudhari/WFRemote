@@ -1,29 +1,35 @@
-const features = [
-  'Handpicked workspaces across India',
-  'Reliable high-speed internet (100Mbps+)',
-  'Affordable INR pricing & bundles',
-  '24/7 dedicated support',
-  'Verified partnerships & quality',
-  'Flexible bookings & cancellation',
-  'Trusted by 5000+ remote workers',
-  'Secure & safe transactions',
-];
+import { defaultHomeContent, type HomeContent } from '@/lib/home-content';
+import { getIcon } from '@/lib/icon-map';
+import SectionHeading from '@/components/ui/SectionHeading';
 
-export default function WhyChooseUs() {
+type WhyChooseUsProps = {
+  content?: HomeContent['whyChooseUs'];
+};
+
+export default function WhyChooseUs({
+  content = defaultHomeContent.whyChooseUs,
+}: WhyChooseUsProps) {
   return (
-    <section className="py-16 bg-gradient-to-r from-orange-50 to-red-50">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <h2 className="text-3xl font-bold text-center mb-4">Why Choose WFRemote India</h2>
-        <p className="text-center text-gray-600 mb-12">The best platform for remote workers exploring India</p>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
-          {features.map((feature, index) => (
-            <div key={index} className="bg-white rounded-lg p-6 text-center shadow-md hover:shadow-lg transition-shadow">
-              <div className="bg-blue-100 rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-4">
-                <span className="text-2xl">✓</span>
+    <section className="section bg-[radial-gradient(circle_at_top,rgba(99,102,241,0.20),transparent_55%),radial-gradient(circle_at_bottom,rgba(251,146,60,0.14),transparent_55%)]">
+      <div className="container-page">
+        <SectionHeading
+          badge="Why Choose WFRemote India"
+          title={content.title}
+          subtitle={content.subtitle}
+        />
+
+        <div className="mt-12 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          {content.items.map(({ label, icon }, index) => {
+            const Icon = getIcon(icon);
+            return (
+              <div key={index} className="card card-hover p-6">
+                <div className="mb-5 inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-white/5 ring-1 ring-white/10">
+                  <Icon className="h-6 w-6 text-[color:var(--secondary)]" />
+                </div>
+                <h3 className="text-lg font-semibold text-white">{label}</h3>
               </div>
-              <h3 className="text-lg font-semibold mb-2 text-gray-900">{feature}</h3>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </div>
     </section>

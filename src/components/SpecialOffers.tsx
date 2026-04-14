@@ -1,55 +1,49 @@
-export default function SpecialOffers() {
-  const offers = [
-    {
-      title: '🎉 Early Bird Discount',
-      desc: 'Book 3+ months in advance and get 20% off',
-      code: 'EARLY20',
-    },
-    {
-      title: '👥 Group Packages',
-      desc: 'Bring 5+ friends and enjoy 15% team discount',
-      code: 'GROUP15',
-    },
-    {
-      title: '🔄 Loyalty Rewards',
-      desc: 'Every booking earns points for future stays',
-      code: 'LOYALTY',
-    },
-    {
-      title: '📱 App Exclusive',
-      desc: 'Download our app for exclusive mobile-only deals',
-      code: 'APPONLY',
-    },
-    {
-      title: '🎓 Student Special',
-      desc: 'Students get 25% off with valid ID',
-      code: 'STUDENT25',
-    },
-    {
-      title: '🌍 Referral Bonus',
-      desc: 'Refer a friend and both get ₹500 credits',
-      code: 'REFER500',
-    },
-  ];
+import { defaultHomeContent, type HomeContent } from '@/lib/home-content';
+import { getIcon } from '@/lib/icon-map';
+import SectionHeading from '@/components/ui/SectionHeading';
+import { Sparkles } from 'lucide-react';
 
+type SpecialOffersProps = {
+  content?: HomeContent['specialOffers'];
+};
+
+export default function SpecialOffers({
+  content = defaultHomeContent.specialOffers,
+}: SpecialOffersProps) {
   return (
-    <section className="py-16 bg-gradient-to-r from-orange-400 via-red-400 to-pink-400">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <h2 className="text-3xl font-bold text-center mb-4 text-white">Special Offers</h2>
-        <p className="text-center text-white mb-12">Limited time deals to make your workation even more affordable</p>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {offers.map((offer, idx) => (
-            <div key={idx} className="bg-white rounded-lg p-6 shadow-lg hover:shadow-xl transition-shadow">
-              <div className="mb-4">
-                <h3 className="text-lg font-semibold text-gray-900 mb-2">{offer.title}</h3>
-                <p className="text-gray-600 text-sm">{offer.desc}</p>
+    <section className="section bg-[radial-gradient(circle_at_top,rgba(251,146,60,0.22),transparent_55%),radial-gradient(circle_at_bottom,rgba(99,102,241,0.18),transparent_55%)]">
+      <div className="container-page">
+        <SectionHeading
+          badge={
+            <>
+              <Sparkles className="h-4 w-4 text-[color:var(--secondary)]" />
+              Special Offers
+            </>
+          }
+          title={content.title}
+          subtitle={content.subtitle}
+        />
+
+        <div className="mt-12 grid grid-cols-1 gap-5 md:grid-cols-3">
+          {content.items.map((offer, idx) => {
+            const Icon = getIcon(offer.icon);
+            const [title, desc, code] = offer.label.split('|');
+            return (
+              <div key={idx} className="card card-hover p-6">
+                <div className="mb-5 inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-white/5 ring-1 ring-white/10">
+                  <Icon className="h-6 w-6 text-[color:var(--primary)]" />
+                </div>
+                <h3 className="text-lg font-semibold text-white">{title}</h3>
+                <p className="mt-2 text-sm leading-7 text-slate-300">{desc}</p>
+                <div className="mt-6 flex items-center justify-between rounded-2xl border border-white/10 bg-white/5 px-4 py-3">
+                  <span className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">
+                    Code
+                  </span>
+                  <span className="text-sm font-semibold text-[color:var(--secondary)]">{code}</span>
+                </div>
               </div>
-              <div className="border-t pt-4 flex items-center justify-between">
-                <span className="text-sm text-gray-600">Code:</span>
-                <span className="font-bold text-blue-600 text-sm">{offer.code}</span>
-              </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </div>
     </section>

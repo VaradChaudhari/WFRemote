@@ -6,6 +6,14 @@ const UserSchema = new mongoose.Schema({
     required: true,
     unique: true,
   },
+  username: {
+    type: String,
+    unique: true,
+    sparse: true,
+    required: function requiredUsername(this: { role?: string }) {
+      return this.role === 'admin' || this.role === 'super-admin';
+    },
+  },
   name: {
     type: String,
     required: false,
@@ -19,9 +27,17 @@ const UserSchema = new mongoose.Schema({
   photo: {
     type: String, // URL to photo
   },
+  bio: {
+    type: String,
+  },
   password: {
     type: String,
     required: true,
+  },
+  role: {
+    type: String,
+    enum: ['user', 'admin', 'super-admin'],
+    default: 'user',
   },
   otp: {
     type: String,
@@ -29,9 +45,16 @@ const UserSchema = new mongoose.Schema({
   otpExpires: {
     type: Date,
   },
+  otpPurpose: {
+    type: String,
+    enum: ['registration', 'password-reset'],
+  },
   isVerified: {
     type: Boolean,
     default: false,
+  },
+  adminPasswordPreview: {
+    type: String,
   },
   createdAt: {
     type: Date,

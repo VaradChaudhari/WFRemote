@@ -1,45 +1,47 @@
-export default function MobileApp() {
+import { Apple, CheckCircle2, Play, Smartphone } from 'lucide-react';
+import { defaultHomeContent, type HomeContent } from '@/lib/home-content';
+import SectionHeading from '@/components/ui/SectionHeading';
+
+type MobileAppProps = {
+  content?: HomeContent['mobileApp'];
+};
+
+export default function MobileApp({
+  content = defaultHomeContent.mobileApp,
+}: MobileAppProps) {
   return (
-    <section className="py-16 bg-gradient-to-r from-blue-600 to-indigo-600 text-white">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
+    <section className="section bg-[radial-gradient(circle_at_top,rgba(99,102,241,0.22),transparent_55%),radial-gradient(circle_at_bottom,rgba(251,146,60,0.14),transparent_55%)]">
+      <div className="container-page">
+        <div className="grid grid-cols-1 items-center gap-10 md:grid-cols-2">
           <div>
-            <h2 className="text-4xl font-bold mb-6">Download Our Mobile App</h2>
-            <p className="text-lg mb-8 text-blue-100">
-              Book workspaces, manage reservations, and stay connected with the community from your pocket.
-            </p>
-            <div className="space-y-4">
-              <div className="flex items-center gap-4">
-                <div className="text-2xl">✓</div>
-                <div>Instant bookings in seconds</div>
-              </div>
-              <div className="flex items-center gap-4">
-                <div className="text-2xl">✓</div>
-                <div>Real-time availability updates</div>
-              </div>
-              <div className="flex items-center gap-4">
-                <div className="text-2xl">✓</div>
-                <div>Community forum & events</div>
-              </div>
-              <div className="flex items-center gap-4">
-                <div className="text-2xl">✓</div>
-                <div>Exclusive app-only discounts</div>
-              </div>
+            <SectionHeading badge="Download Our Mobile App" title={content.title} subtitle={content.subtitle} />
+
+            <div className="mt-10 space-y-4">
+              {content.highlights.map((highlight) => (
+                <div key={highlight} className="flex items-center gap-4">
+                  <span className="inline-flex h-9 w-9 items-center justify-center rounded-2xl bg-white/5 ring-1 ring-white/10">
+                    <CheckCircle2 className="h-5 w-5 text-[color:var(--secondary)]" />
+                  </span>
+                  <div className="text-sm font-semibold text-slate-100">{highlight}</div>
+                </div>
+              ))}
             </div>
-            <div className="flex gap-4 mt-8">
-              <button className="bg-black text-white px-6 py-3 rounded-lg font-semibold hover:bg-gray-800">
-                App Store
+            <div className="mt-10 flex flex-col gap-3 sm:flex-row">
+              <button className="btn-secondary">
+                <Apple className="h-5 w-5" />
+                {content.appStoreLabel}
               </button>
-              <button className="bg-black text-white px-6 py-3 rounded-lg font-semibold hover:bg-gray-800">
-                Google Play
+              <button className="btn-secondary">
+                <Play className="h-5 w-5" />
+                {content.playStoreLabel}
               </button>
             </div>
           </div>
           <div className="text-center">
-            <div className="bg-white rounded-2xl h-96 flex items-center justify-center">
-              <div className="text-gray-400 text-center">
-                <div className="text-6xl mb-4">📱</div>
-                <div>Mobile App Preview</div>
+            <div className="card card-hover mx-auto flex h-96 max-w-md items-center justify-center p-8">
+              <div className="text-center">
+                <Smartphone className="mx-auto mb-4 h-14 w-14 text-white/30" />
+                <div className="text-sm font-semibold text-slate-200">{content.previewTitle}</div>
               </div>
             </div>
           </div>

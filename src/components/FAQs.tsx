@@ -1,40 +1,30 @@
-export default function FAQs() {
-  const faqs = [
-    {
-      q: 'Do I need a membership to use WFRemote?',
-      a: 'No! You can book on a daily basis. We offer flexible pricing from ₹499 per day to annual memberships.',
-    },
-    {
-      q: 'What internet speed do you guarantee?',
-      a: 'All our partner workspaces offer minimum 100Mbps connectivity with 99.9% uptime guarantee.',
-    },
-    {
-      q: 'Can I book accommodation along with workspace?',
-      a: 'Yes! We offer bundled packages that include both workspace access and accommodation at special rates.',
-    },
-    {
-      q: 'Is there customer support available?',
-      a: 'We provide 24/7 customer support via chat, email, and phone to help with any issues.',
-    },
-    {
-      q: 'What payment methods do you accept?',
-      a: 'We accept all major credit cards, UPI, net banking, and digital wallets in INR.',
-    },
-    {
-      q: 'Can I modify my booking after confirmation?',
-      a: 'Yes, you can modify or cancel bookings with up to 48 hours notice for full refund.',
-    },
-  ];
+import { defaultHomeContent, type HomeContent } from '@/lib/home-content';
+import SectionHeading from '@/components/ui/SectionHeading';
+import { HelpCircle } from 'lucide-react';
 
+type FAQsProps = {
+  content?: HomeContent['faqs'];
+};
+
+export default function FAQs({ content = defaultHomeContent.faqs }: FAQsProps) {
   return (
-    <section className="py-16 bg-white">
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-        <h2 className="text-3xl font-bold text-center mb-12">Frequently Asked Questions</h2>
-        <div className="space-y-6">
-          {faqs.map((faq, idx) => (
-            <div key={idx} className="bg-gray-50 rounded-lg p-6 border-l-4 border-blue-600">
-              <h3 className="text-lg font-semibold text-gray-900 mb-3">{faq.q}</h3>
-              <p className="text-gray-700">{faq.a}</p>
+    <section className="section bg-[radial-gradient(circle_at_top,rgba(251,146,60,0.14),transparent_55%)]">
+      <div className="container-page">
+        <SectionHeading
+          badge={
+            <>
+              <HelpCircle className="h-4 w-4 text-[color:var(--secondary)]" />
+              FAQs
+            </>
+          }
+          title={content.title}
+        />
+
+        <div className="mx-auto mt-12 max-w-4xl space-y-4">
+          {content.items.map((faq, idx) => (
+            <div key={idx} className="card card-hover p-6">
+              <h3 className="text-lg font-semibold text-white">{faq.q}</h3>
+              <p className="mt-3 text-sm leading-7 text-slate-300">{faq.a}</p>
             </div>
           ))}
         </div>

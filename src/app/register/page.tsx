@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 
 export default function Register() {
@@ -20,8 +21,8 @@ export default function Register() {
       return;
     }
 
-    if (password.length < 6) {
-      alert('Password must be at least 6 characters');
+    if (password.length < 8) {
+      alert('Password must be at least 8 characters');
       return;
     }
 
@@ -37,7 +38,7 @@ export default function Register() {
         setStep('otp');
         alert('OTP sent to your email');
       } else {
-        alert(data.error);
+        alert([data.error, data.details].filter(Boolean).join('\n'));
       }
     } catch {
       alert('Error sending OTP');
@@ -67,78 +68,103 @@ export default function Register() {
   };
 
   return (
-    <div className="max-w-md mx-auto mt-16 px-4">
-      <h1 className="text-3xl font-bold text-center mb-8">Register</h1>
-      <div className="bg-white p-8 rounded-lg shadow-md">
+    <div className="container-page py-16">
+      <div className="mx-auto max-w-md card p-8">
+        <div className="text-center">
+          <p className="badge mx-auto w-fit">WFRemote Account</p>
+          <h1 className="mt-4 text-3xl font-bold text-white">Register</h1>
+          <p className="mt-3 text-sm text-slate-300">
+            Create your user account and verify it with Gmail OTP.
+          </p>
+        </div>
+
         {step === 'register' ? (
-          <form onSubmit={handleRegister}>
+          <form onSubmit={handleRegister} className="mt-8">
             <div className="mb-4">
-              <label className="block text-gray-700 mb-2">Email</label>
+              <label className="mb-2 block text-sm font-semibold text-slate-200">Email</label>
               <input
                 type="email"
+                suppressHydrationWarning
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full px-3 py-2 border rounded-md"
+                autoComplete="email"
+                className="w-full rounded-2xl border border-white/10 bg-slate-950/70 px-4 py-3 text-white outline-none transition focus:border-white/25"
                 required
               />
             </div>
             <div className="mb-4">
-              <label className="block text-gray-700 mb-2">Password</label>
+              <label className="mb-2 block text-sm font-semibold text-slate-200">Password</label>
               <input
                 type="password"
+                suppressHydrationWarning
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="w-full px-3 py-2 border rounded-md"
+                autoComplete="new-password"
+                className="w-full rounded-2xl border border-white/10 bg-slate-950/70 px-4 py-3 text-white outline-none transition focus:border-white/25"
                 required
-                minLength={6}
+                minLength={8}
               />
             </div>
             <div className="mb-6">
-              <label className="block text-gray-700 mb-2">Confirm Password</label>
+              <label className="mb-2 block text-sm font-semibold text-slate-200">Confirm Password</label>
               <input
                 type="password"
+                suppressHydrationWarning
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
-                className="w-full px-3 py-2 border rounded-md"
+                autoComplete="new-password"
+                className="w-full rounded-2xl border border-white/10 bg-slate-950/70 px-4 py-3 text-white outline-none transition focus:border-white/25"
                 required
-                minLength={6}
+                minLength={8}
               />
             </div>
             <button
               type="submit"
               disabled={loading}
-              className="w-full bg-blue-600 text-white py-2 rounded-md hover:bg-blue-700 disabled:opacity-50"
+              className="btn-primary w-full disabled:opacity-50"
             >
               {loading ? 'Sending OTP...' : 'Register & Send OTP'}
             </button>
           </form>
         ) : (
-          <>
+          <div className="mt-8">
+            <p className="mb-4 text-sm text-slate-300">
+              We sent a verification OTP to <span className="font-semibold text-white">{email}</span>.
+            </p>
             <div className="mb-4">
-              <label className="block text-gray-700 mb-2">OTP</label>
+              <label className="mb-2 block text-sm font-semibold text-slate-200">OTP</label>
               <input
                 type="text"
+                suppressHydrationWarning
                 value={otp}
                 onChange={(e) => setOtp(e.target.value)}
-                className="w-full px-3 py-2 border rounded-md"
+                autoComplete="one-time-code"
+                className="w-full rounded-2xl border border-white/10 bg-slate-950/70 px-4 py-3 text-white outline-none transition focus:border-white/25"
                 required
               />
             </div>
             <button
               onClick={verifyOtp}
               disabled={loading}
-              className="w-full bg-blue-600 text-white py-2 rounded-md hover:bg-blue-700 disabled:opacity-50 mb-4"
+              className="btn-primary mb-4 w-full disabled:opacity-50"
             >
               {loading ? 'Verifying...' : 'Verify OTP'}
             </button>
             <button
               onClick={() => setStep('register')}
-              className="w-full text-blue-600 hover:underline"
+              className="btn-secondary w-full"
             >
               Back
             </button>
-          </>
+          </div>
         )}
+
+        <p className="mt-5 text-center text-sm text-slate-300">
+          Already registered?{' '}
+          <Link href="/login" className="font-semibold text-orange-300 transition hover:text-orange-200">
+            Login here
+          </Link>
+        </p>
       </div>
     </div>
   );

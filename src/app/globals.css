@@ -1,8 +1,17 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Brand + surfaces (dark-first) */
+  --background: #020617; /* slate-950 */
+  --foreground: #010508; /* slate-50 */
+
+  --card: #0b1220;
+  --muted: rgba(148, 163, 184, 0.9); /* slate-400 */
+  --border: rgba(255, 255, 255, 0.10);
+
+  --primary: #6366f1; /* indigo-500 */
+  --primary-foreground: #0b1220;
+  --secondary: #fb923c; /* orange-400 */
 }
 
 @theme inline {
@@ -12,15 +21,60 @@
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto,
+    Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+}
+
+@layer base {
+  html,
+  body {
+    height: 100%;
+  }
+
+  ::selection {
+    background: color-mix(in oklab, var(--primary) 35%, transparent);
+  }
+}
+
+@layer components {
+  .container-page {
+    @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
+  }
+
+  .section {
+    @apply py-16 sm:py-20;
+  }
+
+  .section-title {
+    @apply text-balance text-3xl font-semibold tracking-tight text-white sm:text-4xl;
+  }
+
+  .section-subtitle {
+    @apply mt-3 max-w-3xl text-pretty text-base leading-7 text-slate-300;
+  }
+
+  .card {
+    @apply rounded-2xl border border-white/10 bg-white/5 shadow-[0_16px_40px_rgba(2,6,23,0.35)];
+  }
+
+  .card-hover {
+    @apply transition duration-200 hover:-translate-y-0.5 hover:border-white/20 hover:bg-white/7;
+  }
+
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition;
+    @apply bg-[linear-gradient(135deg,var(--primary)_0%,var(--secondary)_120%)] text-white shadow-lg shadow-indigo-950/30 hover:-translate-y-0.5 hover:shadow-xl;
+  }
+
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition;
+    @apply border border-white/15 bg-white/5 text-slate-100 hover:bg-white/10;
+  }
+
+  .badge {
+    @apply inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs font-semibold text-slate-200;
+  }
 }

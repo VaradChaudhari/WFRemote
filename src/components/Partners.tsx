@@ -1,49 +1,45 @@
-export default function Partners() {
-  const partnerCategories = [
-    {
-      title: 'Workspace Partners',
-      count: '200+',
-      desc: 'Coworking spaces across India',
-    },
-    {
-      title: 'Hotels & Stays',
-      count: '150+',
-      desc: 'Accommodation partnerships',
-    },
-    {
-      title: 'Travel Operators',
-      count: '50+',
-      desc: 'Tour and guide services',
-    },
-    {
-      title: 'Tech Partners',
-      count: '30+',
-      desc: 'Security and infrastructure',
-    },
-  ];
+import { defaultHomeContent, type HomeContent } from '@/lib/home-content';
+import SectionHeading from '@/components/ui/SectionHeading';
 
+type PartnersProps = {
+  content?: HomeContent['partners'];
+};
+
+export default function Partners({
+  content = defaultHomeContent.partners,
+}: PartnersProps) {
   return (
-    <section className="py-16 bg-gray-50">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <h2 className="text-3xl font-bold text-center mb-12">Our Partners</h2>
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-8 mb-16">
-          {partnerCategories.map((category, idx) => (
-            <div key={idx} className="bg-white rounded-lg p-6 text-center shadow-md">
-              <div className="text-4xl font-bold text-blue-600 mb-2">{category.count}</div>
-              <h3 className="text-lg font-semibold mb-2">{category.title}</h3>
-              <p className="text-gray-600 text-sm">{category.desc}</p>
+    <section className="section bg-slate-950">
+      <div className="container-page">
+        <SectionHeading
+          badge="Our Partners"
+          title={content.title}
+          subtitle="Trusted by travel, workspace, and community partners across India."
+        />
+
+        <div className="mt-12 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-4">
+          {content.categories.map((category, idx) => (
+            <div key={idx} className="card card-hover p-6 text-center">
+              <div className="text-4xl font-semibold tracking-tight text-white">
+                {category.count}
+              </div>
+              <h3 className="mt-3 text-lg font-semibold text-white">{category.title}</h3>
+              <p className="mt-2 text-sm leading-7 text-slate-300">{category.desc}</p>
             </div>
           ))}
         </div>
 
-        <div className="bg-white rounded-lg p-8">
-          <h3 className="text-2xl font-bold text-center mb-8">Featured Partners</h3>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
-            {['CoWrk', 'WeWork India', 'Spaces', 'The Hive', 'IKobo', 'TechHub', 'Hub50', 'WorkMingle'].map((partner, idx) => (
-              <div key={idx} className="flex items-center justify-center h-24 bg-gray-100 rounded-lg hover:bg-gray-200 transition-colors">
-                <div className="text-center">
-                  <div className="font-semibold">{partner}</div>
-                </div>
+        <div className="card mt-12 p-6 sm:p-8">
+          <h3 className="text-center text-2xl font-semibold text-white">
+            {content.featuredTitle}
+          </h3>
+          <div className="mt-8 grid grid-cols-2 gap-4 md:grid-cols-4">
+            {content.featuredPartners.map((partner, idx) => (
+              <div
+                key={idx}
+                className="flex h-20 items-center justify-center rounded-2xl border border-white/10 bg-white/5 px-4 text-center text-sm font-semibold text-slate-100 transition hover:bg-white/10"
+              >
+                {partner}
               </div>
             ))}
           </div>

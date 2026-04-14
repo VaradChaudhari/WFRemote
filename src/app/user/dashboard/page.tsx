@@ -1,83 +1,149 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import AppImageClient from '@/components/ui/AppImageClient';
+import { getDisplayName } from '@/lib/display-name';
+import {
+  clearSessionStorageForTab,
+  getStoredUser,
+  initializeTabSessionIsolation,
+} from '@/lib/client-auth';
 
 type User = {
   email?: string;
   name?: string;
+  role?: 'admin' | 'super-admin' | 'user';
   phone?: string;
   address?: string;
   photo?: string;
+  bio?: string;
 };
 
 export default function UserDashboard() {
-  const [user, setUser] = useState<User | null>(readStoredUser);
+  const [user, setUser] = useState<User | null>(null);
   const router = useRouter();
 
   useEffect(() => {
     const syncUser = () => {
-      const storedUser = readStoredUser();
-      setUser(storedUser);
+      const parsed = readStoredUser();
+      setUser(parsed);
     };
 
-    const token = sessionStorage.getItem('token');
-    if (!token) {
-      router.push('/login');
-      return;
-    }
+    void initializeTabSessionIsolation().then(() => {
+      syncUser();
+      if (!readStoredUser()) {
+        router.push('/login');
+      }
+    });
 
-    syncUser();
     window.addEventListener('auth-change', syncUser);
-    window.addEventListener('storage', syncUser);
-
-    return () => {
-      window.removeEventListener('auth-change', syncUser);
-      window.removeEventListener('storage', syncUser);
-    };
+    return () => window.removeEventListener('auth-change', syncUser);
   }, [router]);
 
   useEffect(() => {
-    if (!sessionStorage.getItem('token')) {
-      router.push('/login');
+    if (user?.role === 'admin' || user?.role === 'super-admin') {
+      router.push('/admin/dashboard');
     }
   }, [router, user]);
 
-  const logout = () => {
-    sessionStorage.removeItem('token');
-    sessionStorage.removeItem('user');
-    window.dispatchEvent(new Event('auth-change'));
-    router.push('/');
+  const logout = async () => {
+    await fetch('/api/auth/logout', { method: 'POST' });
+    clearSessionStorageForTab();
+    router.push('/login');
   };
 
-  if (!user) return <div>Loading...</div>;
-
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-      <div className="flex justify-between items-center mb-8">
-        <h1 className="text-4xl font-bold">Welcome, {user.name || 'User'}</h1>
-        <button onClick={logout} className="bg-red-600 text-white px-4 py-2 rounded-md hover:bg-red-700">
-          Logout
-        </button>
-      </div>
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-        <div className="bg-white p-6 rounded-lg shadow-md">
-          <h2 className="text-xl font-semibold mb-4">Profile</h2>
-          <p><strong>Email:</strong> {user.email}</p>
-          <p><strong>Name:</strong> {user.name}</p>
-          <p><strong>Phone:</strong> {user.phone || 'Not provided'}</p>
-          <p><strong>Address:</strong> {user.address || 'Not provided'}</p>
-          {user.photo && <img src={user.photo} alt="Profile" className="w-20 h-20 rounded-full mt-4" />}
-        </div>
-        <div className="bg-white p-6 rounded-lg shadow-md">
-          <h2 className="text-xl font-semibold mb-4">Travel History</h2>
-          <p>No travel history yet.</p>
-        </div>
-        <div className="bg-white p-6 rounded-lg shadow-md">
-          <h2 className="text-xl font-semibold mb-4">Current Bookings</h2>
-          <p>No current bookings.</p>
-        </div>
-      </div>
+    <div className="container-page py-16">
+      {!user ? (
+        <div>Loading...</div>
+      ) : (
+        <>
+          <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <p className="badge w-fit">User dashboard</p>
+              <h1 className="mt-4 text-3xl font-semibold tracking-tight text-white sm:text-4xl">
+                Welcome, {getDisplayName(user)}
+              </h1>
+            </div>
+            <div className="flex flex-wrap gap-3">
+              {user.role === 'user' ? (
+                <Link href="/user/profile" className="btn-primary">
+                  Edit profile
+                </Link>
+              ) : null}
+              <button onClick={logout} className="btn-secondary">
+                Logout
+              </button>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+            <div className="card p-6">
+              <h2 className="text-lg font-semibold text-white">Profile</h2>
+              <div className="mt-4 space-y-2 text-sm text-slate-300">
+                <p>
+                  <span className="font-semibold text-slate-200">Email:</span> {user.email}
+                </p>
+                <p>
+                  <span className="font-semibold text-slate-200">Name:</span> {user.name}
+                </p>
+                <p>
+                  <span className="font-semibold text-slate-200">Phone:</span>{' '}
+                  {user.phone || 'Not provided'}
+                </p>
+                <p>
+                  <span className="font-semibold text-slate-200">Address:</span>{' '}
+                  {user.address || 'Not provided'}
+                </p>
+                <p>
+                  <span className="font-semibold text-slate-200">Bio:</span>{' '}
+                  {user.bio || 'Not provided'}
+                </p>
+              </div>
+              {user.role === 'user' ? (
+                <div className="mt-5">
+                  <Link
+                    href="/user/profile"
+                    className="inline-flex text-sm font-semibold text-orange-300 transition hover:text-orange-200"
+                  >
+                    Edit profile →
+                  </Link>
+                </div>
+              ) : null}
+              {user.photo && (
+                <div className="mt-5 h-20 w-20 overflow-hidden rounded-full border border-white/10">
+                  <AppImageClient
+                    src={user.photo}
+                    alt="Profile"
+                    width={80}
+                    height={80}
+                    className="h-full w-full object-cover"
+                  />
+                </div>
+              )}
+            </div>
+            <div className="card p-6">
+              <h2 className="text-lg font-semibold text-white">Travel History</h2>
+              <p className="mt-4 text-sm text-slate-300">No travel history yet.</p>
+            </div>
+            <div className="card p-6">
+              <h2 className="text-lg font-semibold text-white">Current Bookings</h2>
+              <p className="mt-4 text-sm text-slate-300">No current bookings.</p>
+            </div>
+            <div className="card p-6">
+              <h2 className="text-lg font-semibold text-white">Security</h2>
+              <p className="mt-4 text-sm text-slate-300">
+                Reset your password using Gmail OTP verification whenever you need.
+              </p>
+              <Link href="/forgot-password" className="btn-primary mt-5">
+                Change password
+              </Link>
+            </div>
+          </div>
+        </>
+      )}
     </div>
   );
 }
@@ -87,14 +153,14 @@ function readStoredUser(): User | null {
     return null;
   }
 
-  const userData = sessionStorage.getItem('user');
-  if (!userData) {
+  const parsed = getStoredUser<User>();
+  if (!parsed) {
     return null;
   }
 
-  try {
-    return JSON.parse(userData);
-  } catch {
+  if (parsed.role !== 'user' && parsed.role !== 'admin' && parsed.role !== 'super-admin') {
     return null;
   }
+
+  return parsed;
 }

@@ -1,51 +1,33 @@
-export default function CommunityStories() {
-  const stories = [
-    {
-      title: 'From Solo Dev to Community Builder',
-      excerpt: 'How Arjun found his tribe in Bangalore...',
-      author: 'Arjun Nair',
-      readTime: '5 min read',
-    },
-    {
-      title: 'Goa Workation: Beach Days & Coding Nights',
-      excerpt: 'My 3-month journey exploring Goa while building...',
-      author: 'Neha Desai',
-      readTime: '7 min read',
-    },
-    {
-      title: 'Building a Microfinance App from Mumbai',
-      excerpt: 'How the local community helped me launch...',
-      author: 'Suresh Khanna',
-      readTime: '6 min read',
-    },
-    {
-      title: 'From Startup Founder to Digital Nomad',
-      excerpt: 'Lessons learned during my India workation tour...',
-      author: 'Zara Khan',
-      readTime: '8 min read',
-    },
-  ];
+import { defaultHomeContent, type HomeContent } from '@/lib/home-content';
+import SectionHeading from '@/components/ui/SectionHeading';
 
+type CommunityStoriesProps = {
+  content?: HomeContent['communityStories'];
+};
+
+export default function CommunityStories({
+  content = defaultHomeContent.communityStories,
+}: CommunityStoriesProps) {
   return (
-    <section className="py-16 bg-gradient-to-r from-blue-50 to-indigo-50">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <h2 className="text-3xl font-bold text-center mb-12">Community Stories</h2>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-          {stories.map((story, idx) => (
-            <div key={idx} className="bg-white rounded-lg p-6 shadow-md hover:shadow-lg transition-shadow">
-              <h3 className="text-xl font-semibold mb-2 text-gray-900">{story.title}</h3>
-              <p className="text-gray-600 mb-4">{story.excerpt}</p>
-              <div className="flex justify-between items-center text-sm text-gray-500 border-t pt-4">
+    <section className="section bg-slate-950">
+      <div className="container-page">
+        <SectionHeading badge="Community Stories" title={content.title} />
+
+        <div className="mt-12 grid grid-cols-1 gap-5 md:grid-cols-2">
+          {content.items.map((story, idx) => (
+            <article key={idx} className="card card-hover p-6">
+              <h3 className="text-xl font-semibold text-white">{story.title}</h3>
+              <p className="mt-3 text-sm leading-7 text-slate-300">{story.excerpt}</p>
+              <div className="mt-6 flex items-center justify-between border-t border-white/10 pt-4 text-sm text-slate-300">
                 <span>{story.author}</span>
                 <span>{story.readTime}</span>
               </div>
-            </div>
+            </article>
           ))}
         </div>
-        <div className="text-center mt-12">
-          <button className="bg-blue-600 text-white px-8 py-3 rounded-md font-semibold hover:bg-blue-700">
-            Read All Stories
-          </button>
+
+        <div className="mt-12 text-center">
+          <button className="btn-primary">{content.buttonText}</button>
         </div>
       </div>
     </section>

@@ -1,9 +1,11 @@
 'use client';
 
-import Image from 'next/image';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { defaultBlogPosts, type BlogPost } from '@/data/content';
+import { type BlogPost } from '@/data/content';
+import { defaultSitePagesContent, type BlogsPageContent } from '@/lib/site-pages-content';
+import AppImageClient from '@/components/ui/AppImageClient';
+import { getStoredUser } from '@/lib/client-auth';
 
 type User = {
   name?: string;
@@ -28,26 +30,49 @@ const emptyForm: BlogFormState = {
 const storageKey = 'wfremote-custom-blogs';
 
 export default function Blogs() {
-  const [user, setUser] = useState<User | null>(readStoredUser);
-  const [customPosts, setCustomPosts] = useState<BlogPost[]>(readStoredPosts);
+  const [content, setContent] = useState<BlogsPageContent>(defaultSitePagesContent.blogs);
+  // Important: keep the first render deterministic for SSR hydration.
+  // Load client-only storage values after mount in an effect.
+  const [user, setUser] = useState<User | null>(null);
+  const [customPosts, setCustomPosts] = useState<BlogPost[]>([]);
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [search, setSearch] = useState('');
-  const [selectedPostId, setSelectedPostId] = useState<string>(defaultBlogPosts[0]?.id ?? '');
+  const [selectedPostId, setSelectedPostId] = useState<string>(
+    defaultSitePagesContent.blogs.defaults.posts[0]?.id ?? ''
+  );
   const [formState, setFormState] = useState<BlogFormState>(emptyForm);
 
   useEffect(() => {
-    const syncUser = () => setUser(readStoredUser());
+    const loadContent = async () => {
+      try {
+        const response = await fetch('/api/site-content/blogs');
+        const data = await response.json();
 
-    window.addEventListener('auth-change', syncUser);
-    window.addEventListener('storage', syncUser);
+        if (response.ok && data.content) {
+          setContent(data.content);
+        }
+      } catch {
+        // Keep the bundled defaults if CMS content is unavailable.
+      }
+    };
+
+    const hydrateClientState = () => {
+      setUser(readStoredUser());
+      setCustomPosts(readStoredPosts());
+    };
+
+    void loadContent();
+    hydrateClientState();
+    window.addEventListener('auth-change', hydrateClientState);
+    window.addEventListener('storage', hydrateClientState);
 
     return () => {
-      window.removeEventListener('auth-change', syncUser);
-      window.removeEventListener('storage', syncUser);
+      window.removeEventListener('auth-change', hydrateClientState);
+      window.removeEventListener('storage', hydrateClientState);
     };
   }, []);
 
-  const allPosts = [...customPosts, ...defaultBlogPosts].sort(
+  const allPosts = [...customPosts, ...content.defaults.posts].sort(
     (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()
   );
 
@@ -95,7 +120,7 @@ export default function Blogs() {
       title,
       category: formState.category,
       date: now.toISOString(),
-      image: formState.image,
+      image: formState.image.trim() || '/blog-cities.svg',
       excerpt,
       content,
       author: user.name?.trim() || 'WFRemote User',
@@ -113,34 +138,33 @@ export default function Blogs() {
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <section className="mb-10 rounded-[2rem] bg-gray-900 px-6 py-12 text-white shadow-xl sm:px-10">
           <p className="mb-3 text-sm font-semibold uppercase tracking-[0.22em] text-orange-300">
-            Blogs
+            {content.hero.badge}
           </p>
           <h1 className="max-w-3xl text-4xl font-bold leading-tight sm:text-5xl">
-            Read travel and remote-work stories freely. Log in only when you want to publish.
+            {content.hero.title}
           </h1>
           <p className="mt-5 max-w-2xl text-base leading-8 text-white/75">
-            Anyone can explore articles on WFRemote. Creating your own blog post is available
-            once you are logged in.
+            {content.hero.subtitle}
           </p>
         </section>
 
         <section className="mb-8 grid gap-4 rounded-[2rem] border border-gray-200 bg-white p-6 shadow-sm lg:grid-cols-[1.2fr_0.8fr_0.7fr]">
           <div>
             <label htmlFor="blogSearch" className="mb-2 block text-sm font-semibold text-gray-800">
-              Search Blogs
+              {content.filters.searchLabel}
             </label>
             <input
               id="blogSearch"
               value={search}
               onChange={(event) => setSearch(event.target.value)}
-              placeholder="Search by title, excerpt, or author"
+              placeholder={content.filters.searchPlaceholder}
               className="w-full rounded-2xl border border-gray-200 bg-gray-50 px-4 py-3 outline-none transition focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-100"
             />
           </div>
 
           <div>
             <label htmlFor="category" className="mb-2 block text-sm font-semibold text-gray-800">
-              Category
+              {content.filters.categoryLabel}
             </label>
             <select
               id="category"
@@ -155,11 +179,13 @@ export default function Blogs() {
           </div>
 
           <div className="rounded-2xl bg-blue-50 px-5 py-4">
-            <p className="text-sm font-semibold uppercase tracking-[0.18em] text-blue-600">
-              Available now
+              <p className="text-sm font-semibold uppercase tracking-[0.18em] text-blue-600">
+              {content.filters.availableNowLabel}
             </p>
             <p className="mt-2 text-3xl font-bold text-gray-900">{filteredPosts.length}</p>
-            <p className="mt-1 text-sm text-gray-600">public blog posts ready to read</p>
+            <p className="mt-1 text-sm text-gray-600">
+              {content.filters.availableNowSubtitle}
+            </p>
           </div>
         </section>
 
@@ -168,7 +194,7 @@ export default function Blogs() {
             {selectedPost && (
               <article className="overflow-hidden rounded-[2rem] border border-gray-200 bg-white shadow-sm">
                 <div className="relative h-72">
-                  <Image
+                  <AppImageClient
                     src={selectedPost.image}
                     alt={selectedPost.title}
                     fill
@@ -197,10 +223,8 @@ export default function Blogs() {
 
             {!selectedPost && (
               <article className="rounded-[2rem] border border-dashed border-gray-300 bg-white px-6 py-14 text-center shadow-sm">
-                <h2 className="text-2xl font-bold text-gray-900">No blog posts match this filter</h2>
-                <p className="mt-3 text-gray-600">
-                  Try another category or clear your search to see more articles.
-                </p>
+                <h2 className="text-2xl font-bold text-gray-900">{content.defaults.emptyTitle}</h2>
+                <p className="mt-3 text-gray-600">{content.defaults.emptySubtitle}</p>
               </article>
             )}
 
@@ -208,10 +232,10 @@ export default function Blogs() {
               <div className="mb-6 flex items-center justify-between gap-4">
                 <div>
                   <p className="text-sm font-semibold uppercase tracking-[0.18em] text-orange-600">
-                    Write a blog
+                    {content.composer.badge}
                   </p>
                   <h3 className="mt-1 text-2xl font-bold text-gray-900">
-                    Share your experience on WFRemote
+                    {content.composer.title}
                   </h3>
                 </div>
               </div>
@@ -221,7 +245,7 @@ export default function Blogs() {
                   <div className="grid gap-5 sm:grid-cols-2">
                     <div>
                       <label htmlFor="title" className="mb-2 block text-sm font-semibold text-gray-800">
-                        Blog Title
+                        {content.composer.titleLabel}
                       </label>
                       <input
                         id="title"
@@ -235,7 +259,7 @@ export default function Blogs() {
                     </div>
                     <div>
                       <label htmlFor="blogCategory" className="mb-2 block text-sm font-semibold text-gray-800">
-                        Category
+                        {content.composer.categoryLabel}
                       </label>
                       <select
                         id="blogCategory"
@@ -257,7 +281,7 @@ export default function Blogs() {
 
                   <div>
                     <label htmlFor="excerpt" className="mb-2 block text-sm font-semibold text-gray-800">
-                      Short Excerpt
+                      {content.composer.excerptLabel}
                     </label>
                     <textarea
                       id="excerpt"
@@ -273,7 +297,7 @@ export default function Blogs() {
 
                   <div>
                     <label htmlFor="content" className="mb-2 block text-sm font-semibold text-gray-800">
-                      Full Blog Content
+                      {content.composer.contentLabel}
                     </label>
                     <textarea
                       id="content"
@@ -289,20 +313,17 @@ export default function Blogs() {
 
                   <div>
                     <label htmlFor="image" className="mb-2 block text-sm font-semibold text-gray-800">
-                      Cover Image
+                      {content.composer.imageLabel}
                     </label>
-                    <select
+                    <input
                       id="image"
                       value={formState.image}
                       onChange={(event) =>
                         setFormState((current) => ({ ...current, image: event.target.value }))
                       }
+                      placeholder="Paste an image URL or local image path"
                       className="w-full rounded-2xl border border-gray-200 bg-gray-50 px-4 py-3 outline-none transition focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-100"
-                    >
-                      <option value="/blog-cities.svg">City Guide Cover</option>
-                      <option value="/blog-productivity.svg">Productivity Cover</option>
-                      <option value="/blog-hidden-gems.svg">Destination Cover</option>
-                    </select>
+                    />
                   </div>
 
                   <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -311,33 +332,32 @@ export default function Blogs() {
                     </p>
                     <button
                       type="submit"
-                      className="inline-flex items-center justify-center rounded-2xl bg-blue-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-blue-700"
+                      className="btn-primary"
                     >
-                      Publish Blog
+                      {content.composer.publishLabel}
                     </button>
                   </div>
                 </form>
               ) : (
                 <div className="rounded-2xl bg-gray-50 p-6">
                   <h4 className="text-xl font-semibold text-gray-900">
-                    Login is needed only to write a blog
+                    {content.composer.loggedOutTitle}
                   </h4>
                   <p className="mt-3 text-sm leading-7 text-gray-600">
-                    You can read every article on this page without an account. To publish your
-                    own story, please log in first.
+                    {content.composer.loggedOutSubtitle}
                   </p>
                   <div className="mt-5 flex flex-wrap gap-3">
                     <Link
                       href="/login"
-                      className="inline-flex items-center justify-center rounded-2xl bg-blue-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-blue-700"
+                      className="btn-primary"
                     >
-                      Login to Write
+                      {content.composer.loginButton}
                     </Link>
                     <Link
                       href="/register"
-                      className="inline-flex items-center justify-center rounded-2xl border border-gray-200 px-5 py-3 text-sm font-semibold text-gray-700 transition hover:bg-gray-50"
+                      className="btn-secondary border-gray-200 text-gray-700 hover:bg-gray-50"
                     >
-                      Create Account
+                      {content.composer.registerButton}
                     </Link>
                   </div>
                 </div>
@@ -358,7 +378,7 @@ export default function Blogs() {
                 }`}
               >
                 <div className="relative h-48">
-                  <Image
+                  <AppImageClient
                     src={post.image}
                     alt={post.title}
                     fill
@@ -399,16 +419,10 @@ function readStoredUser(): User | null {
     return null;
   }
 
-  const storedUser = sessionStorage.getItem('user');
-  if (!storedUser) {
-    return null;
-  }
-
-  try {
-    return JSON.parse(storedUser);
-  } catch {
-    return null;
-  }
+  // Keep auth source consistent with per-tab session storage.
+  // This avoids falling back to old un-namespaced keys.
+  // eslint-disable-next-line @typescript-eslint/no-use-before-define
+  return getStoredUser<User>();
 }
 
 function readStoredPosts(): BlogPost[] {

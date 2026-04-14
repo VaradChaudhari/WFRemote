@@ -7,12 +7,18 @@ export async function POST(request: NextRequest) {
     await dbConnect();
 
     const { email, otp } = await request.json();
+    const normalizedEmail = email?.trim().toLowerCase();
 
-    if (!email || !otp) {
+    if (!normalizedEmail || !otp) {
       return NextResponse.json({ error: 'Email and OTP are required' }, { status: 400 });
     }
 
-    const user = await User.findOne({ email, otp, otpExpires: { $gt: new Date() } });
+    const user = await User.findOne({
+      email: normalizedEmail,
+      otp,
+      otpPurpose: 'registration',
+      otpExpires: { $gt: new Date() },
+    });
 
     if (!user) {
       return NextResponse.json({ error: 'Invalid or expired OTP' }, { status: 400 });
@@ -21,6 +27,7 @@ export async function POST(request: NextRequest) {
     // Clear OTP and verify user
     user.otp = undefined;
     user.otpExpires = undefined;
+    user.otpPurpose = undefined;
     user.isVerified = true;
     await user.save();
 

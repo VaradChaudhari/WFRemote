@@ -1,4 +1,5 @@
 import Hero from '@/components/Hero';
+import HomeAccommodations from '@/components/HomeAccommodations';
 import FeaturedPackages from '@/components/FeaturedPackages';
 import WhyChooseUs from '@/components/WhyChooseUs';
 import PopularDestinations from '@/components/PopularDestinations';
@@ -13,40 +14,46 @@ import Partners from '@/components/Partners';
 import SpecialOffers from '@/components/SpecialOffers';
 import MobileApp from '@/components/MobileApp';
 import NewsletterCTA from '@/components/NewsletterCTA';
+import { getHomeContent } from '@/lib/get-home-content';
+import { getAccommodations } from '@/lib/get-accommodations';
 
-export default function Home() {
+export default async function Home() {
+  const content = await getHomeContent();
+  const accommodations = await getAccommodations();
+
   return (
     <div>
       {/* Section 1 */}
-      <Hero />
+      <Hero content={content.hero} />
+      <HomeAccommodations content={content.accommodations} items={accommodations} />
       {/* Section 2 */}
-      <FeaturedPackages />
+      <FeaturedPackages content={content.featuredPackages} />
       {/* Section 3 */}
-      <WhyChooseUs />
+      <WhyChooseUs content={content.whyChooseUs} />
       {/* Section 4 */}
-      <PopularDestinations />
+      <PopularDestinations content={content.popularDestinations} />
       {/* Section 5 */}
-      <WorkspaceAmenities />
+      <WorkspaceAmenities content={content.workspaceAmenities} />
       {/* Section 6 */}
-      <PricingPlans />
+      <PricingPlans content={content.pricingPlans} />
       {/* Section 7 */}
-      <CommunityStories />
+      <CommunityStories content={content.communityStories} />
       {/* Section 8 */}
-      <HowItWorks />
+      <HowItWorks content={content.howItWorks} />
       {/* Section 9 */}
-      <Testimonials />
+      <Testimonials content={content.testimonials} />
       {/* Section 10 */}
-      <FAQs />
+      <FAQs content={content.faqs} />
       {/* Section 11 */}
-      <BlogResources />
+      <BlogResources content={content.blogResources} />
       {/* Section 12 */}
-      <Partners />
+      <Partners content={content.partners} />
       {/* Section 13 */}
-      <SpecialOffers />
+      <SpecialOffers content={content.specialOffers} />
       {/* Section 14 */}
-      <MobileApp />
+      <MobileApp content={content.mobileApp} />
       {/* Section 15 */}
-      <NewsletterCTA />
+      <NewsletterCTA content={content.newsletter} />
     </div>
   );
 }
